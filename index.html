@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GBO 조직 AI 활용 현황 설문 분석 - 확장판</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #0f0f1a;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .slideshow {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    padding: 40px 60px;
+    position: absolute;
+    top: 0; left: 0;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .slide.active { display: flex; flex-direction: column; justify-content: center; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 표지 */
+  .slide-cover {
+    background: linear-gradient(135deg, #1a1a3e 0%, #0f0f1a 60%, #1a2a1a 100%);
+    align-items: center;
+    text-align: center;
+  }
+  .slide-cover .tag {
+    background: rgba(99,202,134,0.15);
+    border: 1px solid #63ca86;
+    color: #63ca86;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 32px;
+    display: inline-block;
+  }
+  .slide-cover h1 {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 20px;
+  }
+  .slide-cover h1 span { color: #63ca86; }
+  .slide-cover .sub {
+    color: #888;
+    font-size: 16px;
+    margin-bottom: 60px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 24px 36px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 36px; font-weight: 700; color: #63ca86; }
+  .stat-box .label { font-size: 13px; color: #888; margin-top: 4px; }
+
+  /* 공통 헤더 */
+  .slide-header { margin-bottom: 40px; }
+  .slide-num { font-size: 17px; color: #63ca86; letter-spacing: 2px; margin-bottom: 8px; }
+  .slide-title { font-size: 43px; font-weight: 700; }
+  .slide-title span { color: #63ca86; }
+  .divider { width: 48px; height: 3px; background: #63ca86; border-radius: 2px; margin-top: 12px; }
+
+  /* 슬라이드 2: 팀별 현황 */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 38px;
+  }
+  .dept-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 19px;
+    text-align: center;
+  }
+  .dept-card .dept-name { font-size: 16px; color: #aaa; margin-bottom: 7px; }
+  .dept-card .dept-count {
+    font-size: 29px; font-weight: 700;
+    background: linear-gradient(135deg, #63ca86, #a8f0c6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .dept-card .dept-bar { height: 4px; background: #63ca86; border-radius: 2px; margin-top: 10px; }
+
+  /* 슬라이드 3: 비효율 원인 */
+  .pain-list { display: flex; flex-direction: column; gap: 20px; }
+  .pain-item { display: flex; align-items: center; gap: 24px; }
+  .pain-label { width: 240px; font-size: 19px; color: #fff; font-weight: 600; flex-shrink: 0; }
+  .pain-bar-wrap { flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px; height: 43px; overflow: hidden; }
+  .pain-bar {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-left: 19px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  /* 슬라이드 4: AI 현황 */
+  .big-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 29px;
+    margin-bottom: 38px;
+  }
+  .big-stat {
+    background: rgba(99,202,134,0.06);
+    border: 1px solid rgba(99,202,134,0.2);
+    border-radius: 20px;
+    padding: 38px 29px;
+    text-align: center;
+  }
+  .big-stat .big-num { font-size: 62px; font-weight: 800; color: #63ca86; }
+  .big-stat .big-label { font-size: 19px; color: #cbd5e1; margin-top: 10px; line-height: 1.6; }
+
+  /* 슬라이드 5: 도구 비교 */
+  .tool-list { display: flex; flex-direction: column; gap: 24px; }
+  .tool-item { display: flex; align-items: center; gap: 24px; }
+  .tool-name { width: 144px; font-size: 18px; font-weight: 700; color: #e2e8f0; flex-shrink: 0; }
+  .tool-score-bar { flex: 1; background: rgba(255,255,255,0.06); border-radius: 8px; height: 43px; overflow: hidden; }
+  .tool-fill {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 17px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .tool-score {
+    width: 72px; text-align: right; font-size: 26px; font-weight: 800;
+    background: linear-gradient(135deg, #63ca86, #a8f0c6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* 슬라이드 6: 니즈 */
+  .want-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 19px;
+  }
+  .want-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .want-card .want-icon { font-size: 34px; margin-bottom: 12px; }
+  .want-card .want-title { font-size: 19px; font-weight: 700; margin-bottom: 7px; color: #a8f0c6; }
+  .want-card .want-desc { font-size: 17px; color: #888; line-height: 1.6; }
+
+  /* 팀별 분석 - 공통 특성 */
+  .common-insights {
+    background: rgba(99,202,134,0.06);
+    border: 1px solid rgba(99,202,134,0.2);
+    border-radius: 20px;
+    padding: 34px;
+    margin-bottom: 38px;
+  }
+  .common-insights h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #63ca86;
+    margin-bottom: 19px;
+  }
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .insight-item h4 {
+    font-size: 17px;
+    color: #a8f0c6;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .insight-item p {
+    font-size: 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  /* 팀별 분석 - 개별 팀 */
+  .team-analysis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 19px;
+    margin-bottom: 29px;
+  }
+  .team-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 24px;
+    height: fit-content;
+  }
+  .team-card h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #63ca86;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .team-badge {
+    background: rgba(99,202,134,0.15);
+    color: #63ca86;
+    font-size: 12px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .team-content {
+    display: grid;
+    gap: 12px;
+  }
+  .content-item {
+    display: flex;
+    gap: 12px;
+  }
+  .content-label {
+    width: 84px;
+    font-size: 13px;
+    color: #888;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .content-text {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.4;
+  }
+
+  /* 방향성 카드 */
+  .direction-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .direction-card {
+    background: rgba(99,202,134,0.06);
+    border: 1px solid rgba(99,202,134,0.2);
+    border-radius: 20px;
+    padding: 32px 28px;
+  }
+  .direction-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #63ca86;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .direction-icon { font-size: 24px; }
+  .direction-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .direction-list li {
+    font-size: 14px;
+    color: #cbd5e1;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .direction-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #63ca86;
+    font-weight: 700;
+  }
+
+  /* 슬라이드 7: 로드맵 */
+  .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .phase { border-radius: 16px; padding: 24px; }
+  .phase-now { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); }
+  .phase-mid { background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.3); }
+  .phase-long { background: rgba(99,202,134,0.08); border: 1px solid rgba(99,202,134,0.3); }
+  .phase-label { font-size: 11px; letter-spacing: 2px; font-weight: 700; margin-bottom: 12px; }
+  .phase-now .phase-label { color: #ef4444; }
+  .phase-mid .phase-label { color: #eab308; }
+  .phase-long .phase-label { color: #63ca86; }
+  .phase h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .phase-now h3 { color: #fca5a5; }
+  .phase-mid h3 { color: #fde68a; }
+  .phase-long h3 { color: #a8f0c6; }
+  .phase ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .phase ul li { font-size: 13px; color: #ccc; padding-left: 16px; position: relative; line-height: 1.5; }
+  .phase ul li::before { content: '▸'; position: absolute; left: 0; color: #555; }
+
+  /* 네비게이션 */
+  .nav {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 40px;
+    padding: 10px 20px;
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.1); }
+  .nav button:disabled { color: #444; cursor: default; }
+  .page-indicator { font-size: 13px; color: #888; min-width: 60px; text-align: center; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #444; cursor: pointer; transition: all 0.2s; }
+  .dot.active { background: #63ca86; width: 18px; border-radius: 3px; }
+
+  .key-hint { position: fixed; bottom: 32px; right: 40px; font-size: 11px; color: #444; }
+
+  /* 인사이트 박스 */
+  .insight-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 20px 28px;
+    margin-top: 20px;
+  }
+  .insight-box p {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.8;
+  }
+  .insight-box .highlight {
+    color: #63ca86;
+  }
+</style>
+</head>
+<body>
+
+<div class="slideshow">
+
+  <!-- 슬라이드 1: 표지 -->
+  <div class="slide slide-cover active">
+    <div class="tag">GBO INTERNAL REPORT · 2026.05</div>
+    <h1>GBO 조직 <span>AI 활용 현황</span><br>설문 분석 - 확장판</h1>
+    <p class="sub">조직 내 업무 효율화 및 AI 활용 방안 마련을 위한 설문</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="num">19</div>
+        <div class="label">총 응답자</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">8</div>
+        <div class="label">참여 팀</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">79%</div>
+        <div class="label">매일 AI 사용</div>
+      </div>
+      <div class="stat-box">
+        <div class="num">63%</div>
+        <div class="label">커스텀 AI 보유</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 슬라이드 2: 응답자 현황 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">01 · 응답자 현황</div>
+      <div class="slide-title">팀별 <span>참여 인원</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="dept-grid">
+      <div class="dept-card">
+        <div class="dept-name">DA 전체</div>
+        <div class="dept-count">5명</div>
+        <div class="dept-bar" style="width:100%"></div>
+      </div>
+      <div class="dept-card">
+        <div class="dept-name">ACP</div>
+        <div class="dept-count">4명</div>
+        <div class="dept-bar" style="width:80%"></div>
+      </div>
+      <div class="dept-card">
+        <div class="dept-name">BI</div>
+        <div class="dept-count">4명</div>
+        <div class="dept-bar" style="width:80%"></div>
+      </div>
+      <div class="dept-card">
+        <div class="dept-name">IM</div>
+        <div class="dept-count">4명</div>
+        <div class="dept-bar" style="width:80%"></div>
+      </div>
+      <div class="dept-card">
+        <div class="dept-name">BSP</div>
+        <div class="dept-count">2명</div>
+        <div class="dept-bar" style="width:40%"></div>
+      </div>
+    </div>
+    <p style="color:#555; font-size:13px;">* 리더 포함 19명 응답 · 팀별 1~5명 참여</p>
+  </div>
+
+  <!-- 슬라이드 3: 비효율 원인 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">02 · 비효율 원인</div>
+      <div class="slide-title">업무에서 느끼는 <span>주요 불편함</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="pain-list">
+      <div class="pain-item">
+        <div class="pain-label">데이터 분산·파편화</div>
+        <div class="pain-bar-wrap">
+          <div class="pain-bar" style="width:100%; background: linear-gradient(90deg, #ef4444, #f97316);">19건</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">표준화 부족</div>
+        <div class="pain-bar-wrap">
+          <div class="pain-bar" style="width:84%; background: linear-gradient(90deg, #f97316, #eab308);">16건</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">작업 시간 과다</div>
+        <div class="pain-bar-wrap">
+          <div class="pain-bar" style="width:74%; background: linear-gradient(90deg, #eab308, #84cc16);">14건</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">부서간 소통 복잡성</div>
+        <div class="pain-bar-wrap">
+          <div class="pain-bar" style="width:58%; background: linear-gradient(90deg, #84cc16, #22c55e);">11건</div>
+        </div>
+      </div>
+      <div class="pain-item">
+        <div class="pain-label">반복 수작업·보고</div>
+        <div class="pain-bar-wrap">
+          <div class="pain-bar" style="width:47%; background: linear-gradient(90deg, #22c55e, #63ca86);">9건</div>
+        </div>
+      </div>
+    </div>
+    <div class="insight-box">
+      <p><span class="highlight">공통 패턴</span> — 거의 모든 조직에서 "데이터나 자료가 여기저기 흩어져 있음"과 "정해진 형식이나 기준이 없음"을 언급.
+      <span class="highlight">데이터 거버넌스 개선</span>이 가장 시급한 과제로 식별됨.</p>
+    </div>
+  </div>
+
+  <!-- 슬라이드 4: AI 사용 현황 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">03 · AI 사용 현황</div>
+      <div class="slide-title">조직 AI <span>활용 수준</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="big-stats">
+      <div class="big-stat">
+        <div class="big-num">79%</div>
+        <div class="big-label">매일 AI 도구를<br>사용하는 응답자</div>
+      </div>
+      <div class="big-stat">
+        <div class="big-num">58%</div>
+        <div class="big-label">커스텀 AI/GPT를<br>직접 보유·운영</div>
+      </div>
+      <div class="big-stat">
+        <div class="big-num">4.1</div>
+        <div class="big-label">ChatGPT 평균<br>활용 빈도 (5점 만점)</div>
+      </div>
+    </div>
+    <div class="insight-box">
+      <p>
+        <span class="highlight">AI 활용 성숙도가 높은 조직</span> — 조직 구성원 대부분이 이미 AI를 일상적으로 사용 중이며, 절반 이상이 자체 커스텀 AI를 보유.
+        개인 활용 단계를 넘어 <span class="highlight">조직 공유 자산화</span>가 다음 단계.
+      </p>
+    </div>
+  </div>
+
+  <!-- 슬라이드 5: 도구 비교 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">04 · 도구 활용도</div>
+      <div class="slide-title">AI 도구별 <span>활용 빈도</span> 비교</div>
+      <div class="divider"></div>
+    </div>
+    <div class="tool-list">
+      <div class="tool-item">
+        <div class="tool-name">ChatGPT</div>
+        <div class="tool-score-bar">
+          <div class="tool-fill" style="width:82%; background: linear-gradient(90deg, #10a37f, #1adf9a); color:#000;">가장 널리 사용</div>
+        </div>
+        <div class="tool-score">4.1</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">Gemini</div>
+        <div class="tool-score-bar">
+          <div class="tool-fill" style="width:74%; background: linear-gradient(90deg, #4285f4, #61a0ff); color:#fff;">업무 보조</div>
+        </div>
+        <div class="tool-score">3.7</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">Claude</div>
+        <div class="tool-score-bar">
+          <div class="tool-fill" style="width:60%; background: linear-gradient(90deg, #c96442, #e07a58); color:#fff;">문서·분석</div>
+        </div>
+        <div class="tool-score">3.0</div>
+      </div>
+      <div class="tool-item">
+        <div class="tool-name">NotebookLM</div>
+        <div class="tool-score-bar">
+          <div class="tool-fill" style="width:50%; background: linear-gradient(90deg, #5f6368, #9aa0a6); color:#fff;">리서치 요약</div>
+        </div>
+        <div class="tool-score">2.5</div>
+      </div>
+    </div>
+    <p style="color:#555; font-size:12px; margin-top:20px;">* 5점 만점 · 활용 빈도 평균 점수</p>
+  </div>
+
+  <!-- 슬라이드 6: 원하는 AI 작업 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">05 · 니즈 분석</div>
+      <div class="slide-title">구성원이 원하는 <span>AI 자동화</span></div>
+      <div class="divider"></div>
+    </div>
+    <div class="want-grid">
+      <div class="want-card">
+        <div class="want-icon">📝</div>
+        <div class="want-title">회의록 자동 작성</div>
+        <div class="want-desc">회의 내용을 자동으로 요약·정리하여 Confluence에 기록</div>
+      </div>
+      <div class="want-card">
+        <div class="want-icon">🔍</div>
+        <div class="want-title">내부 문서 검색</div>
+        <div class="want-desc">Slack + Wiki 통합 검색으로 흩어진 정보를 즉시 탐색</div>
+      </div>
+      <div class="want-card">
+        <div class="want-icon">📊</div>
+        <div class="want-title">데이터 지표 질의</div>
+        <div class="want-desc">자연어로 데이터 분석 결과를 조회하는 쿼리 에이전트</div>
+      </div>
+      <div class="want-card">
+        <div class="want-icon">🌐</div>
+        <div class="want-title">경쟁사 리서치 자동화</div>
+        <div class="want-desc">정기적으로 경쟁사 동향을 수집·요약하여 리포트 생성</div>
+      </div>
+      <div class="want-card">
+        <div class="want-icon">💬</div>
+        <div class="want-title">내부 FAQ 봇</div>
+        <div class="want-desc">Slack에서 자주 묻는 정책·프로세스 질문에 자동 응답</div>
+      </div>
+      <div class="want-card">
+        <div class="want-icon">🔄</div>
+        <div class="want-title">Slack→Wiki 변환</div>
+        <div class="want-desc">중요한 Slack 스레드를 자동으로 Wiki 문서로 정리</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 슬라이드 7: 팀별 상세 분석 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">06 · 팀별 분석</div>
+      <div class="slide-title">팀별 <span>업무 특성</span> 및 AI 니즈</div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="common-insights">
+      <h3>🔍 공통 특성</h3>
+      <div class="insight-grid">
+        <div class="insight-item">
+          <h4>AI 활용 저해 요인</h4>
+          <p>• 결과물이 기대에 못 미침<br>• 보안/정보 유출 우려<br>• AI에 넘길 데이터 정리 부족</p>
+        </div>
+        <div class="insight-item">
+          <h4>공통 비효율 원인</h4>
+          <p>• 데이터 파편화 (19건)<br>• 표준화 부족 (16건)<br>• 작업 시간 과다 (14건)</p>
+        </div>
+        <div class="insight-item">
+          <h4>BI팀 지원 요구사항</h4>
+          <p>• 커스텀 AI 툴 제작 및 배포<br>• AI 활용 교육 세션<br>• 활용 방안 상담</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-analysis">
+      <div class="team-card">
+        <h3>📋 ACP <span class="team-badge">문서화</span></h3>
+        <div class="team-content">
+          <div class="content-item">
+            <div class="content-label">업무</div>
+            <div class="content-text">문서화, 데이터 수집 및 정제</div>
+          </div>
+          <div class="content-item">
+            <div class="content-label">AI 목표</div>
+            <div class="content-text">글 요약/정리, 스레드→문서화, 데이터 추출</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <h3>📊 DA 전체 <span class="team-badge">분석</span></h3>
+        <div class="team-content">
+          <div class="content-item">
+            <div class="content-label">업무</div>
+            <div class="content-text">커뮤니케이션, 아이디어 발굴, 데이터 분석</div>
+          </div>
+          <div class="content-item">
+            <div class="content-label">AI 목표</div>
+            <div class="content-text">경쟁사/시장 조사, 스펙 질의응답</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <h3>💡 BSP <span class="team-badge">기획</span></h3>
+        <div class="team-content">
+          <div class="content-item">
+            <div class="content-label">업무</div>
+            <div class="content-text">아이디어 발굴, 사업계획 수립</div>
+          </div>
+          <div class="content-item">
+            <div class="content-label">AI 목표</div>
+            <div class="content-text">소통 간소화, 시장 조사, 회의록 작성</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <h3>🔧 IM <span class="team-badge">다기능</span></h3>
+        <div class="team-content">
+          <div class="content-item">
+            <div class="content-label">업무</div>
+            <div class="content-text">문서화, 데이터 수집, 커뮤니케이션</div>
+          </div>
+          <div class="content-item">
+            <div class="content-label">AI 목표</div>
+            <div class="content-text">경쟁사/시장 조사</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-card">
+        <h3>📈 BI <span class="team-badge">데이터</span></h3>
+        <div class="team-content">
+          <div class="content-item">
+            <div class="content-label">업무</div>
+            <div class="content-text">쿼리, 데이터 분석, 권한 승인</div>
+          </div>
+          <div class="content-item">
+            <div class="content-label">AI 목표</div>
+            <div class="content-text">코드 작성 및 분석</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 슬라이드 8: BI팀 AI 지원 전략 -->
+  <div class="slide">
+    <div class="slide-header">
+      <div class="slide-num">07 · BI팀 AI 지원 전략</div>
+      <div class="slide-title">추진 방향성 및 <span>실행 계획</span></div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="direction-grid" style="margin-bottom: 40px;">
+      <div class="direction-card">
+        <h3><span class="direction-icon">👤</span>개개인의 업무 효율화</h3>
+        <ul class="direction-list">
+          <li><strong>AI 활용 교육 세션</strong><br>회사 제공 AI 사용법, Claude Code 심화</li>
+          <li><strong>기본 자동화 툴</strong><br>Slack→Wiki 변환, 회의록 생성</li>
+          <li><strong>Ad-hoc 상담 지원</strong><br>개별 팀 맞춤 AI 활용 방안</li>
+        </ul>
+      </div>
+
+      <div class="direction-card">
+        <h3><span class="direction-icon">🏢</span>조직 공유 시스템</h3>
+        <ul class="direction-list">
+          <li><strong>커스텀 AI 툴 제작</strong><br>팀별 요구사항 반영한 전용 툴</li>
+          <li><strong>경쟁사/시장 조사 자동화</strong><br>정기 리서치 시스템 검토</li>
+          <li><strong>데이터 쿼리 에이전트</strong><br>자연어 기반 분석 도구 검토</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <p><span class="highlight">병행 추진</span> — 개인 효율화 도구와 조직 공유 시스템을 동시에 진행하여
+      단기 성과와 중장기 인프라를 함께 구축. 팀별 특성에 맞춘 맞춤형 지원 제공.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- 네비게이션 -->
+<div class="nav">
+  <button id="prevBtn" onclick="changeSlide(-1)" disabled>&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <span class="page-indicator" id="pageIndicator">1 / 8</span>
+  <button id="nextBtn" onclick="changeSlide(1)">&#8594;</button>
+</div>
+
+<div class="key-hint">← → 키로 이동</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const dotsEl = document.getElementById('dots');
+
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    document.getElementById('pageIndicator').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === total - 1;
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next >= 0 && next < total) goTo(next);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+  });
+</script>
+</body>
+</html>
